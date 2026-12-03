@@ -16,7 +16,7 @@ dependencies = [
     "fastapimsal @ git+https://git@github.com/alan-turing-institute/fastapimsal@0.12.0",
     "jinja2 (>=3.1.6,<4.0.0)",
     "numpy (>=1.26.4,<2.0.0)",
-    "pandas (>=2.0.0,<3.0.0)",
+    "pandas (>=3.1.2,<3.2.0)",
     "plotly (>=5.24.1,<6.0.0)",
     "psycopg2-binary (>=2.9.10,<3.0.0)",
     "pydantic[email] (>=2.11.7,<3.0.0)",
