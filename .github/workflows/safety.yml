@@ -33,7 +33,7 @@ jobs:
       - name: Install poetry
         uses: abatilo/actions-poetry@v4
         with:
-          poetry-version: "2.5.2"
+          poetry-version: "2.5.3"
 
       - name: Configure poetry
         shell: bash
