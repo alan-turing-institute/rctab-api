@@ -167,9 +167,7 @@ class DevSessionUser:
             return UserIdToken(
                 oid=oid,
                 token={
-                    "access_token": fake_access_token(
-                        details["name"], details["email"]
-                    )
+                    "access_token": fake_access_token(details["name"], details["email"])
                 },
             )
         if self.auto_error:
