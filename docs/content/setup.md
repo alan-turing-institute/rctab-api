@@ -209,6 +209,27 @@ uvicorn rctab:app --reload --reload-dir rctab
 
 You should be able to view the Login page, but you will not be able to log in until you have completed the [Application Registration](#application-registration) steps.
 
+#### Run the API Without Microsoft Login (Local Development Only)
+
+To work locally without an Azure application registration, start the development entrypoint instead:
+
+```bash
+RCTAB_DEV_AUTH_BYPASS=1 uvicorn dev.app:app --reload --reload-dir rctab --reload-dir dev
+```
+
+The dummy values in `example.auth.env` are enough for this; Azure is never contacted.
+If you use Safari, also add `HTTPS_ONLY=false` to `.auth.env`, because Safari will not store the secure session cookie over plain HTTP on `localhost`.
+
+- **Browser pages:** clicking Login takes you to `/dev-login`, where you choose a preset user: `admin`, `user` (has access, not an admin), `no-access` or `new` (a first-time user). Add `&email=you@yourorg.com` to a link to use an email that matches role assignments in your data. `/logout` works as usual.
+- **API routes:** no token is needed. Requests run as `admin` unless you send an `X-Dev-User` header naming another preset, e.g. `curl -H "X-Dev-User: user" http://localhost:8000/version`.
+- **Function-app routes** (usage, status, desired states) skip their JWT check.
+
+Each time a preset is used, its row in the `user_rbac` table is created or updated to match. The `new` preset's row is deleted instead.
+
+The code is in [`dev/app.py`](https://github.com/alan-turing-institute/rctab-api/tree/main/dev/app.py).
+It is outside the `rctab` package, so it is not included in the container image, and it will not start without `RCTAB_DEV_AUTH_BYPASS=1`.
+**Never run it anywhere other than your own machine.**
+
 ### Run in a Container
 
 #### Build
