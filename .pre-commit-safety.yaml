@@ -5,9 +5,15 @@ repos:
     hooks:
       - id: safety
         name: Safety
-        # Runs in its own environment so that safety's dependencies (e.g. its
-        # filelock<4 pin) don't end up in, and get reported against, ours
+        # Runs in its own environment so that safety's dependencies
+        # don't end up in, and get reported against, ours.
         entry: safety --stage cicd scan --policy-file .safety-policy.yml
         pass_filenames: false
         language: python
-        additional_dependencies: ["safety==3.8.1"]
+        # safety 3.8.1 accepts any Authlib >=1.2.0. Authlib 1.7+ prints
+        # deprecation warnings because safety uses authlib.jose
+        # (pyupio/safety#853, fixed on main in #908 but unreleased), and 1.8+
+        # also warns about httpx and crashes safety if httpx2 is installed
+        # (pyupio/safety#916). 1.6.12 is the first secure release. Remove the
+        # Authlib pin once a safety release fixes both.
+        additional_dependencies: ["safety==3.8.1", "authlib>=1.6.12,<1.7"]
