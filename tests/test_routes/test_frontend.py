@@ -259,7 +259,14 @@ async def test_render_details_page(
     result = await subscription_details_page(
         subscription_id, mock_request, mock_user, test_db
     )
-    assert "<title>RCTab - Details</title>" in bytes(result.body).decode("utf-8")
+    html = bytes(result.body).decode("utf-8")
+    assert "<title>RCTab - Details</title>" in html
+    # DataTables needs separate headers and bodies even for empty tables.
+    tables = html.split('class="subscription-details">')[1:]
+    assert len(tables) == 5
+    for table in tables:
+        content = table.split("</table>", 1)[0]
+        assert "<thead>" in content and "<tbody>" in content
 
 
 @pytest.mark.asyncio

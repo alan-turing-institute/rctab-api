@@ -78,40 +78,48 @@
     <div class="flex-grid">
         <div class="col">
             <h4>Approvals</h4>
-            <table id="approvalsTable">
-                <tr>
-                    <th>Ticket</th>
-                    <th>Starts</th>
-                    <th>Ends</th>
-                    <th>Amount</th>
-                    <th>Created On</th>
-                </tr>
-                {% for item in all_approvals %}
-                <tr>
-                    <td>{{ item.ticket }}</td>
-                    <td>{{ item.date_from }}</td>
-                    <td>{{ item.date_to }}</td>
-                    <td>£{{ item.amount | round(2) }}</td>
-                    <td>{{ item.time_created.strftime('%Y-%m-%d') }}</td>
-                </tr>
-                {% endfor %}
+            <table id="approvalsTable" class="subscription-details">
+                <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Starts</th>
+                        <th>Ends</th>
+                        <th>Amount</th>
+                        <th>Created On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in all_approvals %}
+                    <tr>
+                        <td>{{ item.ticket }}</td>
+                        <td>{{ item.date_from }}</td>
+                        <td>{{ item.date_to }}</td>
+                        <td data-order="{{ item.amount | round(2) }}">£{{ item.amount | round(2) }}</td>
+                        <td>{{ item.time_created.strftime('%Y-%m-%d') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
             </table>
         </div>
         <div class="col leftMargin">
             <h4>Allocations</h4>
-            <table>
-                <tr>
-                    <th>Ticket</th>
-                    <th>Amount</th>
-                    <th>Created On</th>
-                </tr>
-                {% for item in all_allocations %}
-                <tr>
-                    <td>{{ item.ticket }}</td>
-                    <td>£{{ item.amount | round(2) }}</td>
-                    <td>{{ item.time_created.strftime('%Y-%m-%d') }}</td>
-                </tr>
-                {% endfor %}
+            <table id="allocationsTable" class="subscription-details">
+                <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Amount</th>
+                        <th>Created On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in all_allocations %}
+                    <tr>
+                        <td>{{ item.ticket }}</td>
+                        <td data-order="{{ item.amount | round(2) }}">£{{ item.amount | round(2) }}</td>
+                        <td>{{ item.time_created.strftime('%Y-%m-%d') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
             </table>
         </div>
     </div>
@@ -123,50 +131,58 @@
         <div class="col">
 
             <h4>Finance</h4>
-            <table id="financeTable">
-                <tr>
-                    <th>Ticket</th>
-                    <th>Finance code</th>
-                    <th>Starts</th>
-                    <th>Ends</th>
-                    <th>Priority</th>
-                    <th>Amount</th>
-                    <th>Created on</th>
-                </tr>
-                {% for item in all_finance %}
-                <tr>
-                    <td>{{ item.ticket }}</td>
-                    <td>{{ item.finance_code }}</td>
-                    <td>{{ item.date_from.strftime('%Y-%m-%d') }}</td>
-                    <td>{{ item.date_to.strftime('%Y-%m-%d') }}</td>
-                    <td>{{ item.priority }}</td>
-                    <td>£{{ item.amount | round(2) }}</td>
-                    <td>{{ item.time_created.strftime('%Y-%m-%d') }}</td>
-                </tr>
-                {% endfor %}
+            <table id="financeTable" class="subscription-details">
+                <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Finance code</th>
+                        <th>Starts</th>
+                        <th>Ends</th>
+                        <th>Priority</th>
+                        <th>Amount</th>
+                        <th>Created on</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in all_finance %}
+                    <tr>
+                        <td>{{ item.ticket }}</td>
+                        <td>{{ item.finance_code }}</td>
+                        <td>{{ item.date_from.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ item.date_to.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ item.priority }}</td>
+                        <td data-order="{{ item.amount | round(2) }}">£{{ item.amount | round(2) }}</td>
+                        <td>{{ item.time_created.strftime('%Y-%m-%d') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
             </table>
         </div>
         <div class="col leftMargin">
             <h4>Cost recovery</h4>
-            <table id="costrecoveryTable">
-                <tr>
-                    <th>Month</th>
-                    <th>Finance code</th>
-                    <th>Amount</th>
-                    <th>Date recovered</th>
-                </tr>
-                {% for item in all_costrecovery %}
-                <tr>
-                    <td>{{ item.month }}</td>
-                    <td>{{ item.finance_code }}</td>
-                    <td>£{{ item.amount | round(2) }}</td>
-                    {% if item.date_recovered == None %}
-                        <td></td>
-                    {% else %}
-                        <td>{{ item.date_recovered.strftime('%Y-%m-%d') }}</td>
-                    {% endif %}
-                </tr>
-                {% endfor %}
+            <table id="costrecoveryTable" class="subscription-details">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Finance code</th>
+                        <th>Amount</th>
+                        <th>Date recovered</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in all_costrecovery %}
+                    <tr>
+                        <td>{{ item.month }}</td>
+                        <td>{{ item.finance_code }}</td>
+                        <td data-order="{{ item.amount | round(2) }}">£{{ item.amount | round(2) }}</td>
+                        {% if item.date_recovered == None %}
+                            <td></td>
+                        {% else %}
+                            <td>{{ item.date_recovered.strftime('%Y-%m-%d') }}</td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
             </table>
         </div>
     </div>
@@ -177,23 +193,27 @@
     <div class="flex-grid">
         <div class="col usersTable">
 
-            <table id="subscription_users">
-                <tr>
-                    <th>Username</th>
-                    <th>Role</th>
-                    <th>Email</th>
-                </tr>
-                {% for item in all_rbac_assignments %}
-                <tr>
-                    <td>{{ item.display_name }}</td>
-                    <td>{{ item.role_name }}</td>
-                    {% if item.mail is not none %}
-                        <td><a href="mailto:{{ item.mail }}">{{ item.mail }}</a></td>
-                    {% else %}
-                        <td>{{ item.mail }}</td>
-                    {% endif %}
-                </tr>
-                {% endfor %}
+            <table id="subscription_users" class="subscription-details">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in all_rbac_assignments %}
+                    <tr>
+                        <td>{{ item.display_name }}</td>
+                        <td>{{ item.role_name }}</td>
+                        {% if item.mail is not none %}
+                            <td><a href="mailto:{{ item.mail }}">{{ item.mail }}</a></td>
+                        {% else %}
+                            <td>{{ item.mail }}</td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
             </table>
         </div>
     </div>
