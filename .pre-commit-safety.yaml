@@ -16,4 +16,4 @@ repos:
         # also warns about httpx and crashes safety if httpx2 is installed
         # (pyupio/safety#916). 1.6.12 is the first secure release. Remove the
         # Authlib pin once a safety release fixes both.
-        additional_dependencies: ["safety==3.8.1", "authlib>=1.6.12,<1.7"]
+        additional_dependencies: ["safety==3.8.1", "authlib>=1.10,<1.11"]
