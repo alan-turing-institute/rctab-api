@@ -45,8 +45,7 @@
                 <a class="subDetails tooltip"
                     href="https://portal.azure.com/#@/resource/subscriptions/{{ item.subscription_id }}/overview"
                     target="_blank"><img id="logo"
-                        src="{{ url_for('static', path ='images/microsoft_azure_logo.png') }}" width="16"
-                        height="16"><span class="tooltiptext">Click to navigate to Azure Portal</span></a>
+                        src="{{ url_for('static', path ='images/microsoft_azure_logo.png') }}" alt="Azure portal"><span class="tooltiptext">Click to navigate to Azure Portal</span></a>
                 {% else %}
                 <a class="subDetails tooltip"
                     href="https://portal.azure.com/#@/resource/subscriptions/{{ item.subscription_id }}/overview"
