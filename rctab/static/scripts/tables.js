@@ -18,6 +18,16 @@ function hideAbolishedRows(input) {
 }
 
 $(document).ready( function () {
+    // Keep the server's row order until a column is selected. Some tabs
+    // start hidden, so let CSS size their tables when they become visible.
+    $('table.subscription-details').DataTable({
+        order: [],
+        autoWidth: false,
+        paging: false,
+        searching: false,
+        info: false,
+    });
+
     // Only run on the main page
     if ($('#subscription_table_all').length > 0) {
         $('#subscription_table_all').DataTable({
