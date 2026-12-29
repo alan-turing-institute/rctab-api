@@ -6,13 +6,14 @@ from typing import Any, List
 
 from fastapi import Depends, HTTPException
 from rctab_models.models import Finance, FinanceWithID, UserRBAC
-from sqlalchemy import delete, desc, insert, select, update
+from sqlalchemy import delete, desc, func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio.engine import AsyncConnection
 
 from rctab.crud import accounting_models
 from rctab.crud.accounting_models import cost_recovery, cost_recovery_log, finance
 from rctab.crud.auth import token_admin_verified
+from rctab.crud.locks import LockNames, advisory_xact_lock
 from rctab.db import get_async_connection
 from rctab.routers.accounting.routes import SubscriptionItem, router
 
@@ -127,6 +128,18 @@ async def check_update_finance(
     if old_finance.subscription_id != new_finance.subscription_id:
         raise HTTPException(status_code=400, detail="Subscription IDs should match")
 
+    # Match calc_cost_recovery: one code may cover several finance records.
+    recovered = await conn.scalar(
+        select(func.sum(cost_recovery.c.amount)).where(
+            cost_recovery.c.finance_id == new_finance.id
+        )
+    )
+    if recovered is not None and new_finance.amount < recovered:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Amount cannot be less than the amount already recovered ({recovered})",
+        )
+
     query = select(cost_recovery_log).order_by(desc(cost_recovery_log.c.month))
     last_cost_recovery = (await conn.execute(query)).mappings().first()
     if last_cost_recovery:
@@ -167,6 +180,8 @@ async def update_finance(
     """Update an existing Finance record."""
     assert finance_id == new_finance.id
 
+    # Keep the recovered total stable between validation and the update.
+    await advisory_xact_lock(conn, LockNames.COST_RECOVERY)
     await check_update_finance(new_finance, conn)
 
     async with conn.begin_nested():
