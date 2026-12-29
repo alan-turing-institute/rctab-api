@@ -8,7 +8,7 @@ from uuid import UUID
 import pytest
 import pytest_asyncio
 from fastapi import HTTPException
-from rctab_models.models import AllUsage
+from rctab_models.models import AllUsage, Finance, UserRBAC
 from sqlalchemy.ext.asyncio.engine import AsyncConnection
 
 from rctab.constants import ADMIN_OID
@@ -24,8 +24,13 @@ from rctab.routers.accounting.cost_recovery import (
     calc_cost_recovery,
 )
 from rctab.routers.accounting.desired_states import refresh_desired_states
+from rctab.routers.accounting.finances import post_finance, update_finance
 from rctab.routers.accounting.usage import post_usage
-from tests.test_routes.test_routes import test_db  # pylint: disable=unused-import
+from tests.test_routes.constants import ADMIN_UUID
+from tests.test_routes.test_routes import (  # pylint: disable=unused-import
+    create_subscription,
+    test_db,
+)
 
 
 @pytest_asyncio.fixture
@@ -143,3 +148,34 @@ async def test_refresh_desired_states_waits_for_other_refresh(
 
     await other_db.rollback()
     await asyncio.wait_for(waiter, timeout=5)
+
+
+@pytest.mark.asyncio
+async def test_finance_update_holds_cost_recovery_lock(
+    test_db: AsyncConnection,  # pylint: disable=redefined-outer-name
+    other_db: AsyncConnection,  # pylint: disable=redefined-outer-name
+) -> None:
+    """A committed recovery must not race a finance update."""
+    admin = UserRBAC(oid=ADMIN_UUID, has_access=True, is_admin=True)
+    record = await post_finance(
+        Finance(
+            subscription_id=await create_subscription(test_db),
+            ticket="ticket",
+            amount=100.0,
+            date_from=date(2022, 1, 1),
+            date_to=date(2022, 12, 31),
+            finance_code="code",
+            priority=1,
+        ),
+        admin,
+        test_db,
+    )
+    record.amount = 50.0
+    await update_finance(record.id, record, admin, test_db)
+
+    with pytest.raises(HTTPException) as exc:
+        await try_advisory_xact_lock(other_db, LockNames.COST_RECOVERY)
+    assert exc.value.status_code == 409
+
+    await test_db.rollback()
+    await try_advisory_xact_lock(other_db, LockNames.COST_RECOVERY)

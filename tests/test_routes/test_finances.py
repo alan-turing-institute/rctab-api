@@ -6,7 +6,7 @@ import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from pytest_mock import MockerFixture
-from rctab_models.models import Finance, FinanceWithID
+from rctab_models.models import Finance, FinanceWithID, UserRBAC
 from sqlalchemy import insert, select
 from sqlalchemy.ext.asyncio.engine import AsyncConnection
 from sqlalchemy.sql import Select
@@ -807,3 +807,54 @@ async def test_check_update_finance_admin(
     ]
     assert len(updated_finances) == 1
     assert updated_finances[0]["admin"] == updater_oid
+
+
+@pytest.mark.asyncio
+async def test_update_finance_respects_recovered_amount(
+    test_db: AsyncConnection,  # pylint: disable=redefined-outer-name
+) -> None:
+    """Use each finance record's net recovery even when several share a code."""
+    admin = UserRBAC(oid=constants.ADMIN_UUID, has_access=True, is_admin=True)
+    original = Finance(
+        subscription_id=await create_subscription(test_db),
+        ticket="ticket",
+        amount=100.0,
+        date_from=date(2022, 1, 1),
+        date_to=date(2022, 12, 31),
+        finance_code="shared",
+        priority=1,
+    )
+    first = await post_finance(original, admin, test_db)
+    original.subscription_id = await create_subscription(test_db)
+    second = await post_finance(original, admin, test_db)
+
+    # Monthly charges include a credit and another subscription with the same code.
+    for row, month, amount in [
+        (first, 1, 40.0),
+        (first, 2, 30.0),
+        (first, 3, -5.0),
+        (second, 1, 90.0),
+    ]:
+        await test_db.execute(
+            cost_recovery.insert().values(
+                finance_id=row.id,
+                subscription_id=row.subscription_id,
+                month=date(2022, month, 1),
+                finance_code=row.finance_code,
+                amount=amount,
+                admin=constants.ADMIN_UUID,
+            )
+        )
+
+    first.amount = 64.99
+    with pytest.raises(HTTPException) as exc:
+        await update_finance(first.id, first, admin, test_db)
+    assert exc.value.status_code == 400
+    assert "already recovered" in exc.value.detail
+    assert (await get_finance(first.id, admin, test_db)).amount == 100.0
+
+    # A reduction to the exact amount recovered and an increase are both valid.
+    for allowed in (65.0, 80.0):
+        first.amount = allowed
+        await update_finance(first.id, first, admin, test_db)
+        assert (await get_finance(first.id, admin, test_db)).amount == allowed
