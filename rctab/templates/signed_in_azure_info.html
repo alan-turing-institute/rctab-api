@@ -14,7 +14,7 @@
 <h2 class="bigBreak">Azure subscriptions</h2>
 <p>View budgets and usage for all your Azure subscriptions</p>
 <label for="show_abolished_checkbox">
-    <input type="checkbox" id="show_abolished_checkbox" onclick="hideAbolishedRows(this)" />
+    <input type="checkbox" id="show_abolished_checkbox" />
     Show abolished subscriptions
 </label>
 
@@ -40,7 +40,7 @@
     <tbody>
         {% for item in azure_sub_data %}
         <tr>
-            <td id="abolished_hide" style="text-align:center">
+            <td data-search="{{ '' if item.abolished is false else 'abolished' }}" style="text-align:center">
                 {% if item.abolished is false %}
                 <a class="subDetails tooltip"
                     href="https://portal.azure.com/#@/resource/subscriptions/{{ item.subscription_id }}/overview"
